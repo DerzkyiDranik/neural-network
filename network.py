@@ -169,6 +169,8 @@ class Network:
         best_loss = float("inf")
         best_parameters = None
         epochs_without_improvement = 0
+        
+        history = []
 
         for epoch in range(epochs):
             total_loss = 0
@@ -191,7 +193,7 @@ class Network:
                         mse_loss(predictions, targets) * len(targets)
                     )
 
-                    gradient = 2 * errors
+                    gradient = 2 * errors / targets.size
                     sample_gradients = self.backward(gradient)
                     gradients.append(sample_gradients)
 
@@ -227,6 +229,12 @@ class Network:
             )
 
             validation_loss = self.evaluate(validation_data)
+            
+            history.append({
+                "epoch": epoch + 1,
+                "loss": average_loss,
+                "validation_loss": validation_loss
+            })
 
             if validation_loss < best_loss - min_delta:
                 best_loss = validation_loss
@@ -255,3 +263,5 @@ class Network:
         ):
             layer.weights = weights
             layer.biases = biases
+            
+        return history
