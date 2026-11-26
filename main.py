@@ -35,7 +35,7 @@ def split_data(data, seed=42):
     ]
     
     validation_data = [
-        data[i] for i in indices[:train_end:validation_end]
+        data[i] for i in indices[train_end:validation_end]
     ]
     
     test_data = [
@@ -58,15 +58,19 @@ def main():
         learning_rate=0.001
     )
     
-    network.train(
+    history = network.train(
         train_data, 
-        
         validation_data=validation_data,
         epochs=5000,
         batch_size=16,
         patience=300
     )
     
+    print("\nИстория обучения:")
+    
+    for record in history[-5:]:
+        print(record)    
+        
     train_loss = network.evaluate(train_data)
     validation_loss = network.evaluate(validation_data)
     test_loss = network.evaluate(test_data)
@@ -86,23 +90,23 @@ def main():
         print(f"Получено:{prediction}")
         print(f"Ошибка:{np.abs(targets - prediction)}")
         
-        network.save("model.npz")
-        
-        original_prediction = network.predict([2, 2])
-        
-        loaded_network = Network(
-            layer_sizes=[2, 4, 3],
-            learning_rate=0.001
-        )
-        
-        loaded_network.load("model.npz")
-        
-        loaded_prediction = loaded_network.predict([2, 2])
-        
-        print("\nПроверка сохранения модели:")
+    network.save("model.npz")
+    
+    original_prediction = network.predict([2, 2])
+    
+    loaded_network = Network(
+        layer_sizes=[2, 4, 3],
+        learning_rate=0.001
+    )
+    
+    loaded_network.load("model.npz")
+    
+    loaded_prediction = loaded_network.predict([2, 2])
+    
+    print("\nПроверка сохранения модели:")
     print("До загрузки:", original_prediction)
     print("После загрузки:", loaded_prediction)
     print("Предсказания совпадают:", np.allclose(original_prediction, loaded_prediction))
-    
+
 if __name__ == "__main__":
     main()
