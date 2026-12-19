@@ -1,13 +1,19 @@
 import numpy as np
 
-def relu(x): 
-    return np.maximum(0, x)
+from activations import ACTIVATIONS
 
-class Layer: 
-    def __init__(self, input_size, output_size, use_relu=True):
+
+class Layer:
+    def __init__(self, input_size, output_size, activation="relu"):
         self.weights = np.random.randn(output_size, input_size) * 0.1
         self.biases = np.zeros(output_size)
-        self.use_relu = use_relu
+        
+        if activation not in ACTIVATIONS:
+            raise ValueError(
+                f"Неизвестная функция активации: {activation}"
+            )
+            
+        self.activation, self.activations_derivate = ACTIVATIONS[activation]
         
         self.x = None
         self.z = None
@@ -15,20 +21,13 @@ class Layer:
     def forward(self, x):
         self.x = x
         self.z = self.weights @ x + self.biases
-        
-        if self.use_relu:
-            return relu(self.z)
-        
-        return self.z
+    
+        return self.activation(self.z)
     
     def backward(self, gradient):
-        if self.use_relu:
-            gradient = gradient * (self.z > 0)
+        gradient = gradient * self.activations_derivate(self.z)
         
-        gradient_weights = np.outer(
-            gradient, self.x
-        )
-        
+        gradient_weights = np.outer(gradient, self.x)
         gradient_biases = gradient
         gradient_input = self.weights.T @ gradient
         
@@ -46,4 +45,3 @@ class Layer:
     ):
         self.weights -= learning_rate * gradient_weights
         self.biases -= learning_rate * gradient_biases
-            
