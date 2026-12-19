@@ -1,21 +1,23 @@
 import numpy as np
 
+from activations import ACTIVATIONS
 from layer import Layer
+
 
 def test_layer_initialization():
     layer = Layer(2, 3)
 
     assert layer.weights.shape == (3, 2)
     assert layer.biases.shape == (3,)
-    assert layer.use_relu is True
+    assert layer.activation is ACTIVATIONS["relu"][0]
 
     np.testing.assert_array_equal(
         layer.biases,
         np.zeros(3)
     )
 
-def test_forward_relu():
-    layer = Layer(2, 2)
+def test_forward_linear():
+    layer = Layer(2, 2, activation="linear")
 
     layer.weights = np.array([
         [1.0, -1.0],
@@ -32,8 +34,8 @@ def test_forward_relu():
 
     np.testing.assert_allclose(result, expected)
 
-def test_forward_without_relu():
-    layer = Layer(2, 2, use_relu=False)
+def test_forward_linear():
+    layer = Layer(2, 2, activation="linear")
 
     layer.weights = np.array([
         [1.0, 2.0],
@@ -51,7 +53,7 @@ def test_forward_without_relu():
     np.testing.assert_allclose(result, expected)
 
 def test_backward():
-    layer = Layer(2, 2, use_relu=False)
+    layer = Layer(2, 2, activation="linear")
 
     layer.weights = np.array([
         [1.0, 2.0],
@@ -88,7 +90,7 @@ def test_backward():
     )
 
 def test_update():
-    layer = Layer(2, 2, use_relu=False)
+    layer = Layer(2, 2, activation="linear")
 
     layer.weights = np.array([
         [1.0, 2.0],
