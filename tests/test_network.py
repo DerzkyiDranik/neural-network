@@ -1,5 +1,6 @@
 import numpy as np
 
+from activations import ACTIVATIONS
 from network import Network
 
 
@@ -11,8 +12,18 @@ def test_network_initialization():
     assert network.layers[0].weights.shape == (4, 2)
     assert network.layers[1].weights.shape == (3, 4)
     
-    assert network.layers[0].use_relu is True
-    assert network.layers[1].use_relu is False
+    assert network.layers[0].activation is ACTIVATIONS["relu"][0]
+    assert network.layers[1].activation is ACTIVATIONS["linear"][0]
+    
+def test_network_custom_activations():
+    network = Network(
+        layer_sizes=[2, 8, 4, 3],
+        activations=["relu", "tanh", "linear"]
+    )
+    
+    assert network.layers[0].activation is ACTIVATIONS["relu"][0]
+    assert network.layers[1].activation is ACTIVATIONS["tanh"][0]
+    assert network.layers[2].activation is ACTIVATIONS["linear"][0]
     
 def test_network_forward():
     network = Network([2, 4, 3])
