@@ -2,23 +2,42 @@ import numpy as np
 
 from layer import Layer
 
+
 def mse_loss(predictions, targets):
     errors = predictions - targets
     return np.mean(errors ** 2)
 
 class Network:
-    def __init__(self, layer_sizes, learning_rate=0.001):
+    def __init__(
+        self, 
+        layer_sizes, 
+        learning_rate=0.001,
+        activations=None
+    ):
         self.layers = []
         self.learning_rate = learning_rate
-
+        
+        if activations is None:
+            activations = (
+                ["relu"] * (len(layer_sizes) - 2)
+                + ["linear"]
+            )
+            
+        if len(activations) != len(layer_sizes) - 1:
+            raise ValueError(
+                "Количество активаций должно соответствовать"
+                "количеству слоев"
+            )
+            
         for i in range(len(layer_sizes) - 1):
             layer = Layer(
                 input_size=layer_sizes[i],
                 output_size=layer_sizes[i + 1],
-                use_relu=(i < len(layer_sizes) - 2)
+                activation=activations[i]
             )
-            self.layers.append(layer)
 
+            self.layers.append(layer)
+        
     def forward(self, x):
         for layer in self.layers:
             x = layer.forward(x)
