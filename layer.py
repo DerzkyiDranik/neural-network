@@ -13,7 +13,7 @@ class Layer:
                 f"Неизвестная функция активации: {activation}"
             )
             
-        self.activation, self.activations_derivate = ACTIVATIONS[activation]
+        self.activation, self.activation_derivative = ACTIVATIONS[activation]
         
         self.x = None
         self.z = None
@@ -25,7 +25,7 @@ class Layer:
         return self.activation(self.z)
     
     def backward(self, gradient):
-        gradient = gradient * self.activations_derivate(self.z)
+        gradient = gradient * self.activation_derivative(self.z)
         
         gradient_weights = np.outer(gradient, self.x)
         gradient_biases = gradient
