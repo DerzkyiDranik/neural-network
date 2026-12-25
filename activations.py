@@ -21,7 +21,7 @@ def tanh_derivative(x):
     return 1 - output ** 2
 
 def linear(x):
-    return(x)
+    return x
 
 def linear_derivative(x):
     return np.ones_like(x)
